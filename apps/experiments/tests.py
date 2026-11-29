@@ -42,6 +42,21 @@ class CreateRenderAdminCommandTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.check_password("Original-password-934!"))
 
+    def test_existing_superuser_password_changes_only_with_reset_flag(self):
+        User = get_user_model()
+        user = User.objects.create_superuser(
+            username="renderadmin",
+            email="admin@example.com",
+            password="Original-password-934!",
+        )
+
+        with patch.dict(os.environ, {"RESET_RENDER_ADMIN_PASSWORD": "true"}):
+            call_command("create_render_admin")
+
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("A-strong-test-password-934!"))
+        self.assertFalse(user.check_password("Original-password-934!"))
+
     def test_existing_non_admin_username_is_not_promoted(self):
         User = get_user_model()
         user = User.objects.create_user(

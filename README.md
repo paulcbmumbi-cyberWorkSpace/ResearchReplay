@@ -67,6 +67,10 @@ and save again to trigger another deploy. The startup command creates the accoun
 when the flag is exactly `true`; it does not change an existing superuser's password.
 Then sign in at `/admin/`. Do not reuse a password from another service.
 
+If you need to replace the password for an existing Render admin, set
+`RESET_RENDER_ADMIN_PASSWORD=true` and update `RENDER_ADMIN_PASSWORD` to a new secret.
+After the deploy completes, remove that flag and the other temporary admin variables.
+
 This free configuration is for demos only: Render's free database expires after
 its free-service lifetime, and uploaded files in `media/` are not persistent across
 web-service restarts or deploys. Do not store important research data there. Use
