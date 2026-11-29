@@ -52,6 +52,21 @@ The `render.yaml` Blueprint creates a free web service and PostgreSQL database.
 Push the project to GitHub, then select **New + → Blueprint** in Render and connect
 the `ResearchReplay` repository. Render will build and deploy the `main` branch.
 
+### Create the first admin account on Render Free
+
+Render's free web service does not provide Shell access. To create an initial admin
+account, add these environment variables to the web service in the Render dashboard:
+
+- `CREATE_RENDER_ADMIN=true`
+- `RENDER_ADMIN_USERNAME`
+- `RENDER_ADMIN_EMAIL`
+- `RENDER_ADMIN_PASSWORD` (mark this value secret)
+
+Saving the variables triggers a deploy. After it completes, remove all four variables
+and save again to trigger another deploy. The startup command creates the account only
+when the flag is exactly `true`; it does not change an existing superuser's password.
+Then sign in at `/admin/`. Do not reuse a password from another service.
+
 This free configuration is for demos only: Render's free database expires after
 its free-service lifetime, and uploaded files in `media/` are not persistent across
 web-service restarts or deploys. Do not store important research data there. Use
