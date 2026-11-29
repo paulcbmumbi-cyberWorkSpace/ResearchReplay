@@ -45,3 +45,14 @@ Copy `.env.example` to `.env`, configure credentials, then run:
 ```bash
 docker compose up --build
 ```
+
+## Render demo deployment
+
+The `render.yaml` Blueprint creates a free web service and PostgreSQL database.
+Push the project to GitHub, then select **New + → Blueprint** in Render and connect
+the `ResearchReplay` repository. Render will build and deploy the `main` branch.
+
+This free configuration is for demos only: Render's free database expires after
+its free-service lifetime, and uploaded files in `media/` are not persistent across
+web-service restarts or deploys. Do not store important research data there. Use
+paid persistent storage and a paid database for a durable deployment.
