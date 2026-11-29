@@ -27,3 +27,5 @@ services:
         value: "false"
       - key: USE_SQLITE
         value: "false"
+      - key: ALLOWED_HOSTS
+        value: researchreplay.onrender.com
