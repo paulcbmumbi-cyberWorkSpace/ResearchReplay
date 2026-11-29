@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Experiments · ResearchReplay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">ResearchReplay</a>
+        <a class="btn btn-sm btn-outline-light" href="/experiments/">Experiments</a>
+      </div>
+    </nav>
+    <main class="container py-5">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <p class="text-uppercase text-secondary fw-bold small mb-1">Research registry</p>
+          <h1 class="h3 mb-0">Experiments</h1>
+        </div>
+        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#registrationModal">New experiment</button>
+      </div>
+
+      {% if experiments %}
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Name</th><th>Python</th><th>Status</th><th>Created</th><th></th></tr></thead>
+            <tbody>
+              {% for experiment in experiments %}
+              <tr>
+                <td><strong>{{ experiment.name }}</strong></td>
+                <td><code>{{ experiment.python_version }}</code></td>
+                <td><span class="badge text-bg-secondary">{{ experiment.status }}</span></td>
+                <td>{{ experiment.created_at|date:"M j, Y H:i" }}</td>
+                <td><a class="btn btn-sm btn-outline-dark" href="{% url 'experiment-detail' experiment.pk %}">View</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% else %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <h2 class="h5">No experiments registered</h2>
+          <p class="text-secondary">Register a script and dataset to begin a reproducibility replay.</p>
+        </div>
+      </div>
+      {% endif %}
+    </main>
+
+    <div class="modal fade" id="registrationModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <form class="modal-content" id="experimentForm">
+          {% csrf_token %}
+          <div class="modal-header"><h2 class="modal-title h5">Register experiment</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-8"><label class="form-label">Name</label><input class="form-control" name="name" required /></div>
+              <div class="col-md-4"><label class="form-label">Python version</label><input class="form-control" name="python_version" value="3.11" required /></div>
+              <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2"></textarea></div>
+              <div class="col-md-6"><label class="form-label">Python script</label><input class="form-control" type="file" name="script" accept=".py" required /></div>
+              <div class="col-md-6"><label class="form-label">Dataset</label><input class="form-control" type="file" name="dataset" accept=".csv,.tsv,.json,.parquet,.npy,.npz,.h5" required /></div>
+              <div class="col-md-6"><label class="form-label">Configuration JSON</label><textarea class="form-control" name="configuration" rows="4">{}</textarea></div>
+              <div class="col-md-6"><label class="form-label">Dependencies</label><textarea class="form-control" name="dependencies" rows="4" placeholder="numpy==1.26.4&#10;pandas==2.2.2"></textarea></div>
+              <div class="col-12"><div class="alert alert-danger d-none" id="registrationError"></div></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-dark" type="submit">Register experiment</button></div>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.getElementById("experimentForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const formData = new FormData(form);
+        const configuration = formData.get("configuration");
+        try {
+          formData.set("configuration", JSON.stringify(JSON.parse(configuration || "{}")));
+        } catch (_) {
+          const error = document.getElementById("registrationError");
+          error.textContent = "Configuration must be valid JSON.";
+          error.classList.remove("d-none");
+          return;
+        }
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+        const response = await fetch("/api/experiments/", {
+          method: "POST",
+          body: formData,
+          headers: { "X-CSRFToken": csrfToken }
+        });
+        if (response.ok) {
+          window.location.reload();
+          return;
+        }
+        const data = await response.json();
+        const error = document.getElementById("registrationError");
+        error.textContent = typeof data === "object" ? JSON.stringify(data) : "Registration failed.";
+        error.classList.remove("d-none");
+      });
+    </script>
+  </body>
+</html>
